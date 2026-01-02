@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>留言板</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        input[type="text"], input[type="email"], textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .error {
+            color: red;
+            font-size: 14px;
+        }
+        .messages {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>留言板</h1>
+    <form id="messageForm">
+        <label for="name">姓名：</label>
+        <input type="text" id="name" name="name" required>
+        
+        <label for="email">邮箱：</label>
+        <input type="email" id="email" name="email" required>
+        <div id="emailError" class="error"></div>
+
+        <label for="message">留言内容：</label>
+        <textarea id="message" name="message" rows="5" required></textarea>
+
+        <button type="submit">提交留言</button>
+    </form>
+
+    <button id="viewMessagesBtn">查看留言</button>
+
+    <div id="messagesContainer" class="messages" style="display:none;">
+        <h3>留言列表：</h3>
+        <pre id="messages"></pre>
+    </div>
+</div>
+
+<script>
+    document.getElementById('messageForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+        
+        let email = document.getElementById('email').value;
+        let emailError = document.getElementById('emailError');
+        
+        // 简单的邮箱验证
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            emailError.textContent = "请输入有效的邮箱地址";
+            return;
+        } else {
+            emailError.textContent = "";
+        }
+
+        // 模拟发送数据
+        let formData = {
+            name: document.getElementById('name').value,
+            email: email,
+            message: document.getElementById('message').value
+        };
+
+        fetch('/submit-message', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('留言成功！');
+            } else {
+                alert('提交失败，请稍后再试。');
+            }
+        })
+        .catch(error => {
+            alert('出现错误，请稍后再试。');
+        });
+    });
+
+    // 查看留言按钮的点击事件
+    document.getElementById('viewMessagesBtn').addEventListener('click', function() {
+        fetch('/view-messages')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                let messagesContainer = document.getElementById('messagesContainer');
+                let messagesDisplay = document.getElementById('messages');
+                
+                if (data.messages && data.messages.trim() !== "") {
+                    messagesDisplay.textContent = data.messages;
+                } else {
+                    messagesDisplay.textContent = "目前没有留言。";
+                }
+                messagesContainer.style.display = 'block';
+            } else {
+                alert('无法读取留言，请稍后再试。');
+            }
+        })
+        .catch(error => {
+            alert('出现错误，请稍后再试。');
+        });
+    });
+</script>
+
+</body>
+</html>
